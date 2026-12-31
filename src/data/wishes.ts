@@ -472,13 +472,13 @@ export const THOUSAND_WISHES: string[] = (() => {
   const buckets: string[][] = [];
 
   // 0. Vœux écrits à la main
-  buckets.push(permute(HANDCRAFTED_WISHES.map(fixFrench), 7));
+  buckets.push(permute(HANDCRAFTED_WISHES, 7));
 
   // 1. Vœux directs (combinaisons bijectives uniques)
   const direct: string[] = [];
   for (let i = 0; i < DIRECT_ITEMS.length; i++) {
     for (let t = 0; t < DIRECT_TAILS.length; t++) {
-      direct.push(fixFrench(`Je te souhaite ${DIRECT_ITEMS[i]}, ${DIRECT_TAILS[t]}`));
+      direct.push(`Je te souhaite ${DIRECT_ITEMS[i]}, ${DIRECT_TAILS[t]}`);
     }
   }
   buckets.push(permute(direct, 37));
@@ -487,7 +487,7 @@ export const THOUSAND_WISHES: string[] = (() => {
   const care: string[] = [];
   for (let a = 0; a < CARE_ACTIONS.length; a++) {
     for (let v = 0; v < CARE_VERBS.length; v++) {
-      care.push(fixFrench(`${CARE_VERBS[v]} ${CARE_ACTIONS[a]}.`));
+      care.push(`${CARE_VERBS[v]} ${CARE_ACTIONS[a]}.`);
     }
   }
   buckets.push(permute(care, 29));
@@ -496,7 +496,7 @@ export const THOUSAND_WISHES: string[] = (() => {
   const may: string[] = [];
   for (let s = 0; s < MAY_SUBJECTS.length; s++) {
     for (let v = 0; v < MAY_VERBS.length; v++) {
-      may.push(fixFrench(`Que ${MAY_SUBJECTS[s]} ${MAY_VERBS[v]}`));
+      may.push(`Que ${MAY_SUBJECTS[s]} ${MAY_VERBS[v]}`);
     }
   }
   buckets.push(permute(may, 31));
@@ -505,9 +505,7 @@ export const THOUSAND_WISHES: string[] = (() => {
   const balance: string[] = [];
   for (let m = 0; m < MORE_OF.length; m++) {
     for (let l = 0; l < LESS_OF.length; l++) {
-      balance.push(
-        fixFrench(`Plus de ${MORE_OF[m]}, moins de ${LESS_OF[l]} : voilà ma prière pour toi.`)
-      );
+      balance.push(`Plus de ${MORE_OF[m]}, moins de ${LESS_OF[l]} : voilà ma prière pour toi.`);
     }
   }
   buckets.push(permute(balance, 37));
@@ -516,7 +514,7 @@ export const THOUSAND_WISHES: string[] = (() => {
   const moments: string[] = [];
   for (let m = 0; m < MOMENTS.length; m++) {
     for (let w = 0; w < MOMENT_WISHES.length; w++) {
-      moments.push(fixFrench(`Dans ${MOMENTS[m]}, ${MOMENT_WISHES[w]}`));
+      moments.push(`Dans ${MOMENTS[m]}, ${MOMENT_WISHES[w]}`);
     }
   }
   buckets.push(permute(moments, 29));
@@ -525,7 +523,7 @@ export const THOUSAND_WISHES: string[] = (() => {
   const affirm: string[] = [];
   for (let o = 0; o < AFFIRM_OPEN.length; o++) {
     for (let c = 0; c < AFFIRM_CLOSE.length; c++) {
-      affirm.push(fixFrench(`${AFFIRM_OPEN[o]} ${AFFIRM_CLOSE[c]}`));
+      affirm.push(`${AFFIRM_OPEN[o]} ${AFFIRM_CLOSE[c]}`);
     }
   }
   buckets.push(permute(affirm, 31));
@@ -534,19 +532,19 @@ export const THOUSAND_WISHES: string[] = (() => {
   const abundance: string[] = [];
   for (let a = 0; a < ABUNDANCE_FIRST.length; a++) {
     for (let b = 0; b < ABUNDANCE_SECOND.length; b++) {
-      abundance.push(fixFrench(`Autant de ${ABUNDANCE_FIRST[a]} ${ABUNDANCE_SECOND[b]}.`));
+      abundance.push(`Autant de ${ABUNDANCE_FIRST[a]} ${ABUNDANCE_SECOND[b]}.`);
     }
   }
   buckets.push(permute(abundance, 23));
 
   // 8. Messages personnels
-  buckets.push(permute(PERSONAL_WISHES.map((p) => fixFrench(`Ramatoulaye, ${p}`)), 7));
+  buckets.push(permute(PERSONAL_WISHES.map((p) => `Ramatoulaye, ${p}`), 7));
 
   // 9. Versets courts
   const verses: string[] = [];
   for (let l = 0; l < VERSE_LEADS.length; l++) {
     for (let e = 0; e < VERSE_ENDS.length; e++) {
-      verses.push(fixFrench(`${VERSE_LEADS[l]} ${VERSE_ENDS[e]}`));
+      verses.push(`${VERSE_LEADS[l]} ${VERSE_ENDS[e]}`);
     }
   }
   buckets.push(permute(verses, 29));
@@ -555,7 +553,7 @@ export const THOUSAND_WISHES: string[] = (() => {
   const images: string[] = [];
   for (let s = 0; s < IMAGE_SUBJECTS.length; s++) {
     for (let p = 0; p < IMAGE_PREDICATES.length; p++) {
-      images.push(fixFrench(`${IMAGE_SUBJECTS[s]} ${IMAGE_PREDICATES[p]}`));
+      images.push(`${IMAGE_SUBJECTS[s]} ${IMAGE_PREDICATES[p]}`);
     }
   }
   buckets.push(permute(images, 23));
@@ -564,16 +562,34 @@ export const THOUSAND_WISHES: string[] = (() => {
   const yearWishes: string[] = [];
   for (let o = 0; o < YEAR_OPENINGS.length; o++) {
     for (let c = 0; c < YEAR_CLOSINGS.length; c++) {
-      yearWishes.push(fixFrench(`${YEAR_OPENINGS[o]} ${YEAR_CLOSINGS[c]}`));
+      yearWishes.push(`${YEAR_OPENINGS[o]} ${YEAR_CLOSINGS[c]}`);
     }
   }
   buckets.push(permute(yearWishes, 19));
 
-  // Entrelacement round-robin strict : aucune répétition de préfixe entre vœux proches
+  // Entrelacement round-robin rapide (zéro splice, préfixes calculés une seule fois)
+  const prefixOf = (w: string) => {
+    const first = w.indexOf(' ');
+    if (first === -1) return w.toLowerCase();
+    const second = w.indexOf(' ', first + 1);
+    return (second === -1 ? w : w.slice(0, second)).toLowerCase();
+  };
+
+  const queues = buckets.map((b) =>
+    b.map((raw) => ({ text: raw, prefix: prefixOf(raw), used: false }))
+  );
+  const cursors = queues.map(() => 0);
   const seen = new Set<string>();
-  const queues: string[][] = buckets.map((b) => b.slice());
   const result: string[] = [];
-  const prefixOf = (w: string) => w.toLowerCase().split(/\s+/).slice(0, 2).join(' ');
+  const recentPrefixes: string[] = [];
+
+  const isRecent = (pref: string, win: number) => {
+    const start = Math.max(0, recentPrefixes.length - win);
+    for (let i = start; i < recentPrefixes.length; i++) {
+      if (recentPrefixes[i] === pref) return true;
+    }
+    return false;
+  };
 
   let round = 0;
   let emptyPasses = 0;
@@ -581,44 +597,65 @@ export const THOUSAND_WISHES: string[] = (() => {
     const bIdx = round % queues.length;
     round++;
     const q = queues[bIdx];
-    if (q.length === 0) {
-      emptyPasses++;
-      continue;
-    }
-
+    let k = cursors[bIdx];
     const windowSize = result.length < 850 ? 6 : 2;
-    const recentPrefixes = new Set(result.slice(-windowSize).map(prefixOf));
 
     let pickedIdx = -1;
-    for (let k = 0; k < q.length; k++) {
-      const cand = q[k];
-      if (seen.has(cand)) continue;
-      if (recentPrefixes.has(prefixOf(cand))) continue;
-      pickedIdx = k;
-      break;
+    while (k < q.length) {
+      const item = q[k];
+      if (!item.used && !seen.has(item.text) && !isRecent(item.prefix, windowSize)) {
+        pickedIdx = k;
+        break;
+      }
+      k++;
+    }
+
+    if (pickedIdx === -1 && cursors[bIdx] > 0) {
+      for (let j = 0; j < cursors[bIdx]; j++) {
+        const item = q[j];
+        if (!item.used && !seen.has(item.text) && !isRecent(item.prefix, windowSize)) {
+          pickedIdx = j;
+          break;
+        }
+      }
     }
 
     if (pickedIdx >= 0) {
-      const [picked] = q.splice(pickedIdx, 1);
-      seen.add(picked);
-      result.push(picked);
-      emptyPasses = 0;
+      const picked = q[pickedIdx];
+      picked.used = true;
+      if (pickedIdx >= cursors[bIdx]) cursors[bIdx] = pickedIdx + 1;
+      const polished = fixFrench(picked.text);
+      if (!seen.has(polished)) {
+        seen.add(picked.text);
+        seen.add(polished);
+        result.push(polished);
+        recentPrefixes.push(picked.prefix);
+        emptyPasses = 0;
+      } else {
+        emptyPasses++;
+      }
     } else {
       emptyPasses++;
     }
   }
 
-  // Complément éventuel si moins de 1 000, toujours en rotation entre familles
   if (result.length < 1000) {
     let safety = 0;
+    const fallIdx = queues.map(() => 0);
     while (result.length < 1000 && safety < 5000) {
-      const q = queues[safety % queues.length];
+      const bIdx = safety % queues.length;
       safety++;
-      if (q.length === 0) continue;
-      const cand = q.shift()!;
-      if (seen.has(cand)) continue;
-      seen.add(cand);
-      result.push(cand);
+      const q = queues[bIdx];
+      while (fallIdx[bIdx] < q.length && q[fallIdx[bIdx]].used) {
+        fallIdx[bIdx]++;
+      }
+      if (fallIdx[bIdx] >= q.length) continue;
+      const picked = q[fallIdx[bIdx]++];
+      picked.used = true;
+      const polished = fixFrench(picked.text);
+      if (seen.has(polished)) continue;
+      seen.add(polished);
+      result.push(polished);
     }
   }
 

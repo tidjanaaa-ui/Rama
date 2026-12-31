@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { ACT_TWO_CONTENT } from './data/content';
 import { audioEngine } from './lib/audioEngine';
@@ -7,8 +7,14 @@ import type { CelestialCanvasHandle } from './components/CelestialCanvas';
 import { CountdownDisplay } from './components/CountdownDisplay';
 import { CorridorWishes } from './components/CorridorWishes';
 import { Envelope3D } from './components/Envelope3D';
-import { EditorialSections } from './components/EditorialSections';
-import { SecretManuscriptModal } from './components/SecretManuscriptModal';
+
+const loadEditorialSections = () =>
+  import('./components/EditorialSections').then((m) => ({ default: m.EditorialSections }));
+const loadSecretManuscriptModal = () =>
+  import('./components/SecretManuscriptModal').then((m) => ({ default: m.SecretManuscriptModal }));
+
+const EditorialSections = lazy(loadEditorialSections);
+const SecretManuscriptModal = lazy(loadSecretManuscriptModal);
 
 type Act = 'arrival' | 'revelation' | 'editorial';
 
@@ -29,7 +35,29 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+
+    const prefetch = () => {
+      void loadEditorialSections();
+      void loadSecretManuscriptModal();
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(prefetch, { timeout: 2200 });
+    } else {
+      timerId = window.setTimeout(prefetch, 1400);
+    }
+
     return () => {
+      if (idleId !== undefined && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) window.clearTimeout(timerId);
       clearTimers();
       audioEngine.dispose();
     };
@@ -248,24 +276,30 @@ export default function App() {
 
       {/* ACTE III : LA LETTRE ÉDITORIALE & LES SURPRISES */}
       {act === 'editorial' && (
-        <EditorialSections
-          musicEnabled={musicEnabled}
-          onToggleMusic={toggleMusic}
-          onOpenManuscript={handleOpenManuscript}
-          onTriggerFireworks={handleTriggerFireworks}
-          onLaunchWishScroll={handleLaunchWishScroll}
-          onWishAdded={handleWishAdded}
-          onReplayEnvelope={handleReplayEnvelope}
-          onGiftOpen={handleGiftOpen}
-        />
+        <Suspense fallback={<div className="min-h-screen w-full bg-[#070A12]" />}>
+          <EditorialSections
+            musicEnabled={musicEnabled}
+            onToggleMusic={toggleMusic}
+            onOpenManuscript={handleOpenManuscript}
+            onTriggerFireworks={handleTriggerFireworks}
+            onLaunchWishScroll={handleLaunchWishScroll}
+            onWishAdded={handleWishAdded}
+            onReplayEnvelope={handleReplayEnvelope}
+            onGiftOpen={handleGiftOpen}
+          />
+        </Suspense>
       )}
 
       {/* Parchemin secret en portail sur document.body */}
-      <SecretManuscriptModal
-        isOpen={manuscriptOpen}
-        onClose={() => setManuscriptOpen(false)}
-        onScratchRevealed={handleScratchRevealed}
-      />
+      {manuscriptOpen && (
+        <Suspense fallback={null}>
+          <SecretManuscriptModal
+            isOpen={manuscriptOpen}
+            onClose={() => setManuscriptOpen(false)}
+            onScratchRevealed={handleScratchRevealed}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

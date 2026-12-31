@@ -144,6 +144,7 @@ export function EditorialSections({
                     src={IMAGES.heroSealedLetter}
                     alt="Lettre blanche scellée à la cire d’or sur velours bleu nuit entourée de pétales de rose"
                     referrerPolicy="no-referrer"
+                    decoding="async"
                     onError={() => markError('hero')}
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
@@ -241,6 +242,8 @@ export function EditorialSections({
                       src={item.image}
                       alt={item.alt}
                       referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
                       onError={() => markError(item.id)}
                       className="w-full h-full object-cover"
                     />

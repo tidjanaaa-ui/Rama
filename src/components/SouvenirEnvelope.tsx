@@ -85,6 +85,8 @@ export function SouvenirEnvelope({
                   src={imageSrc}
                   alt={imageAlt}
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-[50%_28%] contrast-[1.03]"
                 />
               </div>

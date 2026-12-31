@@ -20,14 +20,14 @@ export const ACT_TWO_CONTENT = {
 export const HERO_CONTENT = {
   title: 'Pour toi, Ramatoulaye Ndiaye',
   lead:
-    'Certaines personnes traversent une vie avec une dignité et une lumière si rares qu’elles laissent une trace silencieuse et durable. Cette page a été pensée simplement, avec respect et sincérité, pour accueillir cette année nouvelle.',
+    'Certaines personnes traversent une vie avec une grâce tranquille, un esprit vif et une beauté si naturelle qu’elles laissent une trace silencieuse et durable. Cette page a été pensée simplement, avec respect et sincérité, pour accueillir cette année nouvelle.',
 };
 
 export const SECRET_MANUSCRIPT = {
   paragraphs: [
     'En écrivant ces lignes, je veux d’abord te parler simplement, sans détour et sans artifice. Nous avons partagé ensemble une histoire vraiment exceptionnelle, de celles qui marquent un cœur par leur sincérité et leur profondeur. Et si je te laisse ce mot ce soir, c’est parce que le temps et la distance m’ont appris à regarder nos moments avec beaucoup d’humilité.',
     'Il y a eu une période où nous nous sommes éloignés, où des choses se sont passées, et je reconnais ma part avec honnêteté. J’ai parfois voulu aller trop vite, j’ai été pressé, et peut être un peu trop envahissant sans laisser assez de place à la patience. Ce que je regrette le plus aujourd’hui, ce n’est pas seulement ce qui a pu nous blesser, c’est de ne pas avoir pris encore plus de temps pour te découvrir vraiment, pour écouter chaque nuance de ce que tu portes en toi.',
-    'Parce que je le sais, et je le sais pour avoir vécu ces instants à tes côtés : tu es une femme formidable, extraordinaire et hors du commun. Une femme rare de cette génération, dotée d’une âme pure, d’un cœur immense et de valeurs vraies qui ne se négocient pas. Ta façon de te tenir avec noblesse, ta sensibilité, la finesse de ton esprit et la douceur naturelle de ta présence font de toi quelqu’un que l’on n’oublie jamais.',
+    'Parce que je le sais, et je le sais pour avoir vécu ces instants à tes côtés : tu es une femme formidable, extraordinaire et hors du commun. Une femme rare de cette génération, dotée d’une âme pure, d’un cœur immense et de valeurs vraies qui ne se négocient pas. Il y a chez toi un charme qui ne force rien, une beauté calme qui retient l’attention sans jamais chercher à se montrer, et cette intelligence fine et posée qui se devine dans chacune de tes réponses. Ta grâce naturelle, la clarté de ton regard et la douceur de ta présence font de toi quelqu’un que l’on n’oublie jamais.',
     'Je ne t’écris pas pour forcer quoi que ce soit ni pour effacer le passé d’un simple mot. Je saisis simplement l’arrivée de cette nouvelle année pour reconnaître ce que tu vaux avec sincérité, et pour formuler un souhait humble : que si nos chemins continuent de se croiser en 2027, nous puissions y entrer avec des intentions parfaitement pures, laissant au temps le soin de bien faire les choses, tandis que je m’efforcerai chaque jour de faire de mon mieux, avec patience et respect.',
   ],
   refrain:
@@ -58,12 +58,12 @@ export const GRAND_LETTER = {
     },
     {
       body:
-        'J’ai eu le privilège de connaître la rareté de ta présence. Au fil des jours passés près de toi, j’ai vu la profondeur de ton cœur, la droiture de tes principes et cette élégance naturelle qui ne doit rien au hasard. Tu fais partie de ces femmes rares dont la bonté reste intacte malgré le bruit du monde, de celles qui inspirent le calme et élèvent tout ce qu’elles touchent.',
+        'J’ai eu le privilège de connaître la rareté de ta présence. Au fil des jours passés près de toi, j’ai vu la profondeur de ton cœur, la justesse de ton esprit et cette élégance naturelle qui ne doit rien au hasard. Ta beauté tient d’abord à ce charme discret qui t’accompagne sans bruit, à cette grâce dans la manière d’écouter, de penser et de sourire. Tu fais partie de ces femmes rares dont la bonté et la lucidité restent intactes malgré le bruit du monde, de celles qui inspirent le calme et élèvent tout ce qu’elles touchent.',
       note: {
         id: 'note-2',
         marker: 'II',
-        caption: 'Une femme de valeurs',
-        text: 'Ce que j’admire chez toi ne se limite pas à un instant : c’est une constance, une pureté d’âme et une vraie noblesse de caractère.',
+        caption: 'Grâce et finesse d’esprit',
+        text: 'Ce qui séduit durablement chez toi n’a rien de bruyant : une beauté sereine, un charme vrai, et une intelligence qui éclaire sans jamais écraser.',
       },
     },
     {
@@ -99,27 +99,27 @@ export const TRIPTYCH_ITEMS = [
     image: IMAGES.triptychForce,
     alt: 'Océan Atlantique au coucher du soleil sur les roches volcaniques de Dakar',
     description:
-      'Comme la côte de Dakar face à l’Atlantique à l’heure dorée, tu portes une force posée qui n’a jamais besoin de bruit pour demeurer inébranlable.',
+      'Comme la côte de Dakar face à l’Atlantique à l’heure dorée, tu portes une force posée et une grâce assurée qui n’ont jamais besoin de bruit pour demeurer inébranlables.',
   },
   {
     id: 'lumiere',
     roman: 'II',
     title: 'Ta lumière intérieure',
-    subtitle: 'Douceur et téranga',
+    subtitle: 'Charme et beauté naturelle',
     image: IMAGES.triptychLumiere,
     alt: 'Lumière du matin sur des fleurs de jasmin blanc et deux pétales de rose bordeaux sur une coupelle en laiton',
     description:
-      'Ta chaleur rappelle les matins clairs où la lumière traverse un voile léger. Elle apaise l’atmosphère et met aussitôt les cœurs en confiance.',
+      'Ta beauté a la douceur discrète des matins clairs : un charme sans artifice, un regard qui parle juste et une chaleur qui met aussitôt les cœurs en confiance.',
   },
   {
     id: 'rarete',
     roman: 'III',
-    title: 'La rareté de ton cœur',
-    subtitle: 'Âme pure et valeurs',
+    title: 'La finesse de ton âme',
+    subtitle: 'Esprit vif et valeurs',
     image: IMAGES.triptychRarete,
     alt: 'Rose blanche perlée de rosée sur papier coton artisanal avec un ruban or ancien et bordeaux',
     description:
-      'Tu es une femme hors du commun, guidée par des valeurs profondes et une sincérité devenue précieuse. Chaque souvenir vécu avec toi me le rappelle.',
+      'Ce qui te rend vraiment unique, c’est cet équilibre rare entre une intelligence claire, une sensibilité délicate et des valeurs profondes qui ne se démentent jamais.',
   },
 ];
 
@@ -168,7 +168,7 @@ export const TWELVE_MONTHS: MonthPromise[] = [
     season: 'Saison sèche',
     theme: 'Le soleil d’or',
     promise:
-      'Te souhaiter une confiance lumineuse dans tes études, tes ambitions et tous les chemins que tu choisiras de tracer.',
+      'Te souhaiter une confiance lumineuse dans tes études, la vivacité de ton esprit et tous les chemins que ton intelligence saura tracer.',
   },
   {
     index: 4,
@@ -208,7 +208,7 @@ export const TWELVE_MONTHS: MonthPromise[] = [
     season: 'Hivernage',
     theme: 'La verdure féconde',
     promise:
-      'Admirer le fruit de ta patience et de tes efforts. Tu portes en toi la grâce de celles qui bâtissent calmement et solidement.',
+      'Admirer le fruit de ta patience et de tes efforts. Tu portes en toi la grâce calme de celles qui bâtissent avec justesse et élégance.',
   },
   {
     index: 9,
@@ -216,7 +216,7 @@ export const TWELVE_MONTHS: MonthPromise[] = [
     season: 'Fin d’hivernage',
     theme: 'L’air apaisé',
     promise:
-      'Profiter des fins de journée dorées et calmes pour remercier le ciel de la femme exceptionnelle que j’ai eu la chance de croiser.',
+      'Profiter des fins de journée dorées pour saluer en silence la beauté, le charme discret et la grandeur d’âme que tu dégages sans effort.',
   },
   {
     index: 10,

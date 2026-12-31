@@ -5,7 +5,7 @@
  */
 
 let cachedMoonCanvas: HTMLCanvasElement | null = null;
-const CACHE_SIZE = 384;
+const CACHE_SIZE = 256;
 
 function seeded(seed: number): () => number {
   let s = seed >>> 0;
@@ -51,7 +51,7 @@ export function getPhotorealMoonCanvas(): HTMLCanvasElement {
   ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
 
   // Micro-variations minérales des hauts-plateaux (régolithe)
-  for (let i = 0; i < 420; i++) {
+  for (let i = 0; i < 140; i++) {
     const angle = rand() * Math.PI * 2;
     const dist = Math.sqrt(rand()) * r * 0.98;
     const px = cx + Math.cos(angle) * dist;
@@ -182,7 +182,7 @@ export function getPhotorealMoonCanvas(): HTMLCanvasElement {
   }
 
   // Petits cratères de surface répartis naturellement
-  for (let i = 0; i < 165; i++) {
+  for (let i = 0; i < 80; i++) {
     const angle = rand() * Math.PI * 2;
     const dist = Math.sqrt(rand()) * r * 0.94;
     const px = cx + Math.cos(angle) * dist;
