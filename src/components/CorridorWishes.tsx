@@ -65,7 +65,7 @@ export function CorridorWishes() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-10 overflow-hidden select-none wish-corridor-mask"
+      className="pointer-events-none fixed inset-0 z-10 overflow-hidden select-none wish-corridor-mask [contain:layout_style_paint]"
     >
       {/* Ligne indienne gauche */}
       <div className="absolute inset-y-0 left-3 sm:left-6 lg:left-10 w-[38%] sm:w-[27%] lg:w-[25%] overflow-hidden">

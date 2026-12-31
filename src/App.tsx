@@ -245,7 +245,7 @@ export default function App() {
             </button>
           </div>
 
-          <section className="relative z-20 max-w-[720px] w-full px-8 sm:px-14 py-14 sm:py-16 rounded-[4px] bg-[#070A12]/80 backdrop-blur-md border border-[#C9A45C]/28 text-center shadow-[0_32px_90px_rgba(0,0,0,0.68)] fade-up-enter">
+          <section className="relative z-20 max-w-[720px] w-full px-8 sm:px-14 py-14 sm:py-16 rounded-[4px] bg-[#070A12]/88 border border-[#C9A45C]/28 text-center shadow-[0_32px_90px_rgba(0,0,0,0.68)] fade-up-enter">
             <h1 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] font-medium leading-[1.12] text-[#FBF9F5] [text-wrap:balance]">
               {ACT_TWO_CONTENT.headline}
             </h1>

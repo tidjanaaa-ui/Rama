@@ -381,9 +381,98 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
       const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       let rafId = 0;
       let running = true;
+      let lastNow = 0;
+      let editorialCleared = false;
+
+      // Sprites hors écran mis en cache (zéro création de dégradé coûteux par frame)
+      const cloudSprite = document.createElement('canvas');
+      cloudSprite.width = 160;
+      cloudSprite.height = 80;
+      {
+        const cctx = cloudSprite.getContext('2d');
+        if (cctx) {
+          cctx.translate(80, 40);
+          cctx.scale(1, 0.5);
+          const cg = cctx.createRadialGradient(0, 0, 6, 0, 0, 78);
+          cg.addColorStop(0, 'rgba(186, 198, 228, 1)');
+          cg.addColorStop(0.55, 'rgba(128, 146, 186, 0.48)');
+          cg.addColorStop(1, 'rgba(13, 18, 33, 0)');
+          cctx.fillStyle = cg;
+          cctx.beginPath();
+          cctx.arc(0, 0, 78, 0, Math.PI * 2);
+          cctx.fill();
+        }
+      }
+
+      const starHaloSprite = document.createElement('canvas');
+      starHaloSprite.width = 36;
+      starHaloSprite.height = 36;
+      {
+        const sctx = starHaloSprite.getContext('2d');
+        if (sctx) {
+          const sg = sctx.createRadialGradient(18, 18, 0.5, 18, 18, 18);
+          sg.addColorStop(0, 'rgba(255, 248, 232, 0.9)');
+          sg.addColorStop(0.42, 'rgba(232, 214, 178, 0.25)');
+          sg.addColorStop(1, 'rgba(232, 214, 178, 0)');
+          sctx.fillStyle = sg;
+          sctx.fillRect(0, 0, 36, 36);
+        }
+      }
+
+      const lanternSprite = document.createElement('canvas');
+      lanternSprite.width = 96;
+      lanternSprite.height = 96;
+      {
+        const lctx = lanternSprite.getContext('2d');
+        if (lctx) {
+          lctx.translate(48, 48);
+          const halo = lctx.createRadialGradient(0, 0, 2, 0, 0, 42);
+          halo.addColorStop(0, 'rgba(255, 224, 152, 0.72)');
+          halo.addColorStop(0.45, 'rgba(201, 164, 92, 0.24)');
+          halo.addColorStop(1, 'rgba(201, 164, 92, 0)');
+          lctx.fillStyle = halo;
+          lctx.beginPath();
+          lctx.arc(0, 0, 42, 0, Math.PI * 2);
+          lctx.fill();
+
+          const body = lctx.createLinearGradient(0, -14, 0, 14);
+          body.addColorStop(0, '#FFF5D6');
+          body.addColorStop(0.6, '#E6B966');
+          body.addColorStop(1, '#B87E2E');
+          lctx.fillStyle = body;
+          lctx.beginPath();
+          lctx.moveTo(-10, -12);
+          lctx.quadraticCurveTo(0, -16, 10, -12);
+          lctx.lineTo(8, 12);
+          lctx.quadraticCurveTo(0, 14, -8, 12);
+          lctx.closePath();
+          lctx.fill();
+        }
+      }
+
+      const milkySprite = document.createElement('canvas');
+
+      const rebuildMilkySprite = (w: number, h: number) => {
+        milkySprite.width = Math.max(1, Math.floor(w));
+        milkySprite.height = Math.max(1, Math.floor(h));
+        const mctx = milkySprite.getContext('2d');
+        if (!mctx) return;
+        mctx.save();
+        mctx.translate(w * 0.5, h * 0.34);
+        mctx.rotate(-0.32);
+        const milky = mctx.createLinearGradient(-w * 0.72, 0, w * 0.72, 0);
+        milky.addColorStop(0, 'rgba(130, 152, 204, 0)');
+        milky.addColorStop(0.28, 'rgba(148, 172, 224, 0.075)');
+        milky.addColorStop(0.5, 'rgba(224, 210, 178, 0.085)');
+        milky.addColorStop(0.72, 'rgba(142, 166, 218, 0.07)');
+        milky.addColorStop(1, 'rgba(130, 152, 204, 0)');
+        mctx.fillStyle = milky;
+        mctx.fillRect(-w * 0.72, -h * 0.16, w * 1.44, h * 0.32);
+        mctx.restore();
+      };
 
       const resize = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const w = window.innerWidth;
         const h = window.innerHeight;
         canvas.width = Math.floor(w * dpr);
@@ -391,12 +480,14 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
         canvas.style.width = `${w}px`;
         canvas.style.height = `${h}px`;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        editorialCleared = false;
 
         const s = stateRef.current;
         s.width = w;
         s.height = h;
+        rebuildMilkySprite(w, h);
 
-        const starCount = Math.min(220, Math.floor((w * h) / 6200));
+        const starCount = Math.min(180, Math.floor((w * h) / 7200));
         s.stars = Array.from({ length: starCount }, (_, i) => {
           const isBright = i % 14 === 0;
           const isMid = i % 4 === 0;
@@ -412,7 +503,6 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
           };
         });
 
-        // Nuages nocturnes doux multi-lobes éclairés par la lune
         s.clouds = [
           {
             x: w * 0.16,
@@ -468,6 +558,7 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
           }
         } else if (!running) {
           running = true;
+          lastNow = 0;
           rafId = window.requestAnimationFrame(tick);
         }
       };
@@ -476,7 +567,9 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
       let frame = 0;
       const tick = (now: number) => {
         if (!running) return;
-        frame += 1;
+        const dt = lastNow === 0 ? 1 : Math.min(2.2, Math.max(0.25, (now - lastNow) / 16.6667));
+        lastNow = now;
+        frame += dt;
         const timeSec = now * 0.001;
 
         const { showStars: drawStars, ambientFireworks: autoFire, actMode: mode } = propsRef.current;
@@ -484,18 +577,36 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
         const w = s.width;
         const h = s.height;
 
+        const hasEffects =
+          s.rockets.length > 0 ||
+          s.flashes.length > 0 ||
+          s.sparks.length > 0 ||
+          s.petals.length > 0 ||
+          s.lanterns.length > 0 ||
+          s.shootingStars.length > 0;
+
+        // En mode éditorial sans particule active : zéro redessin inutile, défilement natif ultra fluide
+        if (!drawStars && !autoFire && !hasEffects) {
+          if (!editorialCleared) {
+            ctx.clearRect(0, 0, w, h);
+            editorialCleared = true;
+          }
+          rafId = window.requestAnimationFrame(tick);
+          return;
+        }
+        editorialCleared = false;
+
         if (s.bootedAt === 0) {
           s.bootedAt = now;
           s.lastLaunchAt = now - 2200;
           s.lastShootingAt = now - 3800;
         }
 
-        // Lancement immédiat de deux fusées discrètes à l'ouverture
         if (!s.didIntroBurst && autoFire && !reducedMotion && now - s.bootedAt > 350) {
           s.didIntroBurst = true;
-          launchRocket(w * 0.15, h * 0.26, { count: 38, goldHeavy: true, withPetals: false });
+          launchRocket(w * 0.15, h * 0.26, { count: 36, goldHeavy: true, withPetals: false });
           const tIntro = window.setTimeout(() => {
-            launchRocket(w * 0.82, h * 0.34, { count: 34, goldHeavy: false, withPetals: false });
+            launchRocket(w * 0.82, h * 0.34, { count: 32, goldHeavy: false, withPetals: false });
           }, 700);
           timersRef.current.push(tIntro);
         }
@@ -503,21 +614,10 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
         ctx.clearRect(0, 0, w, h);
 
         if (drawStars) {
-          // Voie lactée feutrée traversant le ciel en diagonale
-          ctx.save();
-          ctx.translate(w * 0.5, h * 0.34);
-          ctx.rotate(-0.32);
-          const milky = ctx.createLinearGradient(-w * 0.72, 0, w * 0.72, 0);
-          milky.addColorStop(0, 'rgba(130, 152, 204, 0)');
-          milky.addColorStop(0.28, 'rgba(148, 172, 224, 0.075)');
-          milky.addColorStop(0.5, 'rgba(224, 210, 178, 0.085)');
-          milky.addColorStop(0.72, 'rgba(142, 166, 218, 0.07)');
-          milky.addColorStop(1, 'rgba(130, 152, 204, 0)');
-          ctx.fillStyle = milky;
-          ctx.fillRect(-w * 0.72, -h * 0.16, w * 1.44, h * 0.32);
-          ctx.restore();
+          // Voie lactée pré-calculée (blit instantané)
+          ctx.drawImage(milkySprite, 0, 0, w, h);
 
-          // Étoiles scintillantes multi-profondeur
+          // Étoiles scintillantes multi-profondeur (sprites de halo mis en cache)
           for (let i = 0; i < s.stars.length; i++) {
             const st = s.stars[i];
             const wave = reducedMotion
@@ -528,60 +628,49 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
             const alpha = Math.max(0.16, Math.min(1, wave));
 
             if (st.bright) {
-              const g = ctx.createRadialGradient(st.x, st.y, 0.2, st.x, st.y, st.r * 5.8);
-              g.addColorStop(0, `rgba(${st.color}, ${alpha * 0.75})`);
-              g.addColorStop(0.45, `rgba(${st.color}, ${alpha * 0.2})`);
-              g.addColorStop(1, `rgba(${st.color}, 0)`);
-              ctx.fillStyle = g;
-              ctx.beginPath();
-              ctx.arc(st.x, st.y, st.r * 5.8, 0, Math.PI * 2);
-              ctx.fill();
+              const hs = st.r * 10.5;
+              ctx.globalAlpha = alpha * 0.82;
+              ctx.drawImage(starHaloSprite, st.x - hs / 2, st.y - hs / 2, hs, hs);
 
-              ctx.strokeStyle = `rgba(${st.color}, ${alpha * 0.5})`;
+              ctx.globalAlpha = alpha * 0.5;
+              ctx.strokeStyle = `rgb(${st.color})`;
               ctx.lineWidth = 0.75;
               ctx.beginPath();
-              ctx.moveTo(st.x - st.r * 4.4, st.y);
-              ctx.lineTo(st.x + st.r * 4.4, st.y);
-              ctx.moveTo(st.x, st.y - st.r * 4.4);
-              ctx.lineTo(st.x, st.y + st.r * 4.4);
+              ctx.moveTo(st.x - st.r * 4.2, st.y);
+              ctx.lineTo(st.x + st.r * 4.2, st.y);
+              ctx.moveTo(st.x, st.y - st.r * 4.2);
+              ctx.lineTo(st.x, st.y + st.r * 4.2);
               ctx.stroke();
             }
 
+            ctx.globalAlpha = alpha * 0.94;
+            ctx.fillStyle = `rgb(${st.color})`;
             ctx.beginPath();
             ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${st.color}, ${alpha * 0.94})`;
             ctx.fill();
           }
+          ctx.globalAlpha = 1;
 
-          // Grande lune réaliste ancrée en haut à droite (jamais cachée)
+          // Grande lune réaliste mise en cache
           drawRealisticMoon(ctx, w, h, timeSec);
 
-          // Nuages nocturnes délicats passant sous la lumière lunaire
+          // Nuages nocturnes fluides (blits sprite, zéro dégradé recréé)
           if (!reducedMotion) {
             for (const c of s.clouds) {
-              c.x += c.speed;
+              c.x += c.speed * dt;
               if (c.x - c.rx * 1.4 > w + 40) {
                 c.x = -c.rx * 1.4;
               }
+              ctx.globalAlpha = c.alpha;
               for (const lobe of c.lobes) {
                 const lx = c.x + lobe.ox * c.rx;
                 const ly = c.y + lobe.oy * c.ry;
                 const lrx = c.rx * lobe.sr;
                 const lry = c.ry * lobe.sr;
-                ctx.save();
-                ctx.translate(lx, ly);
-                ctx.scale(1, lry / lrx);
-                const cg = ctx.createRadialGradient(0, 0, lrx * 0.08, 0, 0, lrx);
-                cg.addColorStop(0, `rgba(186, 198, 228, ${c.alpha})`);
-                cg.addColorStop(0.55, `rgba(128, 146, 186, ${c.alpha * 0.48})`);
-                cg.addColorStop(1, 'rgba(13, 18, 33, 0)');
-                ctx.fillStyle = cg;
-                ctx.beginPath();
-                ctx.arc(0, 0, lrx, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
+                ctx.drawImage(cloudSprite, lx - lrx, ly - lry, lrx * 2, lry * 2);
               }
             }
+            ctx.globalAlpha = 1;
           }
 
           // Étoiles filantes régulières
@@ -591,13 +680,13 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
           }
           for (let i = s.shootingStars.length - 1; i >= 0; i--) {
             const ss = s.shootingStars[i];
-            ss.life += 1;
+            ss.life += dt;
             if (ss.life >= ss.maxLife) {
               s.shootingStars.splice(i, 1);
               continue;
             }
-            ss.x += ss.vx;
-            ss.y += ss.vy;
+            ss.x += ss.vx * dt;
+            ss.y += ss.vy * dt;
             const prog = ss.life / ss.maxLife;
             const alpha = Math.sin(prog * Math.PI) * 0.96;
             const mag = Math.hypot(ss.vx, ss.vy) || 1;
@@ -624,14 +713,15 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
 
         // Lancements automatiques réalistes sur les côtés
         if (autoFire && !reducedMotion) {
-          const interval = mode === 'revelation' ? 1900 : 3000;
+          const interval = mode === 'revelation' ? 2100 : 3200;
           if (now - s.lastLaunchAt > interval) {
             s.lastLaunchAt = now;
-            const side = frame % 2 === 0 ? 0.12 + Math.random() * 0.14 : 0.72 + Math.random() * 0.16;
+            const isLeft = Math.floor(now / interval) % 2 === 0;
+            const side = isLeft ? 0.12 + Math.random() * 0.14 : 0.72 + Math.random() * 0.16;
             const targetY = h * (0.18 + Math.random() * 0.22);
             launchRocket(w * side, targetY, {
-              count: mode === 'revelation' ? 44 : 36,
-              goldHeavy: frame % 3 !== 0,
+              count: mode === 'revelation' ? 42 : 34,
+              goldHeavy: Math.floor(now / interval) % 3 !== 0,
               withPetals: false,
             });
           }
@@ -641,28 +731,28 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
         for (let i = s.rockets.length - 1; i >= 0; i--) {
           const r = s.rockets[i];
           r.trail.push({ x: r.x, y: r.y });
-          if (r.trail.length > 12) r.trail.shift();
+          if (r.trail.length > 10) r.trail.shift();
 
-          r.x += r.vx;
-          r.y += r.vy;
-          r.vy += 0.085;
+          r.x += r.vx * dt;
+          r.y += r.vy * dt;
+          r.vy += 0.085 * dt;
 
           if (r.trail.length > 1) {
-            ctx.save();
             for (let t = 1; t < r.trail.length; t++) {
-              const alpha = (t / r.trail.length) * 0.75;
-              ctx.strokeStyle = `rgba(248, 220, 148, ${alpha})`;
-              ctx.lineWidth = (t / r.trail.length) * 2.4;
+              const frac = t / r.trail.length;
+              ctx.globalAlpha = frac * 0.75;
+              ctx.strokeStyle = '#F8DC94';
+              ctx.lineWidth = frac * 2.4;
               ctx.beginPath();
               ctx.moveTo(r.trail[t - 1].x, r.trail[t - 1].y);
               ctx.lineTo(r.trail[t].x, r.trail[t].y);
               ctx.stroke();
             }
+            ctx.globalAlpha = 1;
             ctx.fillStyle = '#FFF9E4';
             ctx.beginPath();
-            ctx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
+            ctx.arc(r.x, r.y, 2.3, 0, Math.PI * 2);
             ctx.fill();
-            ctx.restore();
           }
 
           if (r.vy >= -0.5 || r.y <= r.targetY) {
@@ -678,12 +768,12 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
         // Éclats lumineux de détonation
         for (let i = s.flashes.length - 1; i >= 0; i--) {
           const fl = s.flashes[i];
-          fl.life += 1;
+          fl.life += dt;
           if (fl.life >= fl.maxLife) {
             s.flashes.splice(i, 1);
             continue;
           }
-          const alpha = Math.pow(1 - fl.life / fl.maxLife, 2) * 0.48;
+          const alpha = Math.pow(1 - fl.life / fl.maxLife, 2) * 0.45;
           const g = ctx.createRadialGradient(fl.x, fl.y, 2, fl.x, fl.y, fl.radius);
           g.addColorStop(0, fl.warm ? `rgba(255, 246, 210, ${alpha})` : `rgba(248, 208, 212, ${alpha})`);
           g.addColorStop(1, 'rgba(255, 246, 210, 0)');
@@ -693,135 +783,106 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
           ctx.fill();
         }
 
-        // Étincelles fuselées avec scintillement réaliste
-        for (let i = s.sparks.length - 1; i >= 0; i--) {
-          const sp = s.sparks[i];
-          sp.life += 1;
-          if (sp.life >= sp.maxLife) {
-            s.sparks.splice(i, 1);
-            continue;
-          }
-          sp.prevX = sp.x;
-          sp.prevY = sp.y;
-          sp.vx *= sp.drag;
-          sp.vy = sp.vy * sp.drag + sp.gravity;
-          sp.x += sp.vx;
-          sp.y += sp.vy;
-
-          const ratio = sp.life / sp.maxLife;
-          const baseAlpha = Math.pow(1 - ratio, 1.32);
-          const flicker = ratio > 0.52 ? 0.55 + 0.45 * Math.sin(sp.life * 1.45 + sp.twinkleOffset) : 1;
-          const alpha = baseAlpha * flicker;
-
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-          ctx.strokeStyle = sp.color;
-          ctx.lineWidth = sp.size * (0.48 + (1 - ratio) * 0.72);
+        // Étincelles fuselées (sans save/restore dans la boucle)
+        if (s.sparks.length > 0) {
           ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(
-            sp.prevX - sp.vx * (sp.willow ? 2.6 : 1.85),
-            sp.prevY - sp.vy * (sp.willow ? 2.6 : 1.85)
-          );
-          ctx.lineTo(sp.x, sp.y);
-          ctx.stroke();
+          for (let i = s.sparks.length - 1; i >= 0; i--) {
+            const sp = s.sparks[i];
+            sp.life += dt;
+            if (sp.life >= sp.maxLife) {
+              s.sparks.splice(i, 1);
+              continue;
+            }
+            sp.prevX = sp.x;
+            sp.prevY = sp.y;
+            const dragPow = dt === 1 ? sp.drag : Math.pow(sp.drag, dt);
+            sp.vx *= dragPow;
+            sp.vy = sp.vy * dragPow + sp.gravity * dt;
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
 
-          ctx.fillStyle = '#FFFBEF';
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, sp.size * 0.44, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+            const ratio = sp.life / sp.maxLife;
+            const baseAlpha = Math.pow(1 - ratio, 1.32);
+            const flicker = ratio > 0.52 ? 0.55 + 0.45 * Math.sin(sp.life * 1.45 + sp.twinkleOffset) : 1;
+            ctx.globalAlpha = Math.max(0, Math.min(1, baseAlpha * flicker));
+            ctx.strokeStyle = sp.color;
+            ctx.lineWidth = sp.size * (0.48 + (1 - ratio) * 0.72);
+            ctx.beginPath();
+            ctx.moveTo(
+              sp.prevX - sp.vx * (sp.willow ? 2.6 : 1.85),
+              sp.prevY - sp.vy * (sp.willow ? 2.6 : 1.85)
+            );
+            ctx.lineTo(sp.x, sp.y);
+            ctx.stroke();
+
+            ctx.fillStyle = '#FFFBEF';
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, sp.size * 0.44, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
         }
 
-        // Pétales organiques 3D & feuilles d'or
+        // Pétales organiques 3D & feuilles d'or (remplissages légers sans création de dégradé par frame)
         for (let i = s.petals.length - 1; i >= 0; i--) {
           const p = s.petals[i];
-          p.life += 1;
+          p.life += dt;
           if (p.life >= p.maxLife || p.y > h + 45) {
             s.petals.splice(i, 1);
             continue;
           }
-          p.swayPhase += 0.026;
-          p.tumble += p.vTumble;
-          p.x += p.vx + Math.sin(p.swayPhase) * 0.52;
-          p.y += p.vy;
-          p.rot += p.vRot;
+          p.swayPhase += 0.026 * dt;
+          p.tumble += p.vTumble * dt;
+          p.x += (p.vx + Math.sin(p.swayPhase) * 0.52) * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vRot * dt;
 
           const fadeIn = Math.min(1, p.life / 18);
           const fadeOut = Math.min(1, (p.maxLife - p.life) / 48);
           const alpha = Math.min(fadeIn, fadeOut) * (p.isGoldLeaf ? 0.88 : 0.82);
           const scaleX = 0.35 + Math.abs(Math.cos(p.tumble)) * 0.65;
+          const glint = Math.abs(Math.sin(p.tumble * 1.4));
 
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
           ctx.scale(scaleX, 1);
           ctx.globalAlpha = alpha;
+          ctx.fillStyle = glint > 0.62 ? p.highlight : p.color;
 
+          ctx.beginPath();
           if (p.isGoldLeaf) {
-            const glint = Math.abs(Math.sin(p.tumble * 1.4));
-            ctx.fillStyle = glint > 0.65 ? p.highlight : p.color;
-            ctx.beginPath();
             ctx.moveTo(-p.w * 0.5, -p.h * 0.1);
             ctx.lineTo(0, -p.h * 0.65);
             ctx.lineTo(p.w * 0.58, 0.05);
             ctx.lineTo(0.15, p.h * 0.62);
             ctx.closePath();
-            ctx.fill();
           } else {
-            const pg = ctx.createLinearGradient(-p.w * 0.5, -p.h * 0.5, p.w * 0.5, p.h * 0.5);
-            pg.addColorStop(0, p.highlight);
-            pg.addColorStop(1, p.color);
-            ctx.fillStyle = pg;
-            ctx.beginPath();
             ctx.moveTo(0, -p.h * 0.62);
             ctx.bezierCurveTo(p.w * 0.72, -p.h * 0.48, p.w * 0.74, p.h * 0.5, 0, p.h * 0.62);
             ctx.bezierCurveTo(-p.w * 0.74, p.h * 0.5, -p.w * 0.72, -p.h * 0.48, 0, -p.h * 0.62);
-            ctx.fill();
           }
+          ctx.fill();
           ctx.restore();
         }
 
-        // Lanternes célestes
-        for (let i = s.lanterns.length - 1; i >= 0; i--) {
-          const l = s.lanterns[i];
-          l.life += 1;
-          if (l.life >= l.maxLife || l.y < -80) {
-            s.lanterns.splice(i, 1);
-            continue;
+        // Lanternes célestes (sprite pré-calculé ultra rapide)
+        if (s.lanterns.length > 0) {
+          for (let i = s.lanterns.length - 1; i >= 0; i--) {
+            const l = s.lanterns[i];
+            l.life += dt;
+            if (l.life >= l.maxLife || l.y < -80) {
+              s.lanterns.splice(i, 1);
+              continue;
+            }
+            l.swayPhase += 0.016 * dt;
+            l.x += Math.sin(l.swayPhase) * 0.42 * dt;
+            l.y -= l.vy * dt;
+            ctx.globalAlpha = Math.min(1, l.life / 24) * Math.min(1, (l.maxLife - l.life) / 60);
+            const size = 96 * l.scale;
+            ctx.drawImage(lanternSprite, l.x - size / 2, l.y - size / 2, size, size);
           }
-          l.swayPhase += 0.016;
-          l.x += Math.sin(l.swayPhase) * 0.42;
-          l.y -= l.vy;
-          const alpha = Math.min(1, l.life / 24) * Math.min(1, (l.maxLife - l.life) / 60);
-
-          ctx.save();
-          ctx.translate(l.x, l.y);
-          ctx.scale(l.scale, l.scale);
-          ctx.globalAlpha = alpha;
-
-          const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 42);
-          halo.addColorStop(0, 'rgba(255, 224, 152, 0.72)');
-          halo.addColorStop(0.45, 'rgba(201, 164, 92, 0.24)');
-          halo.addColorStop(1, 'rgba(201, 164, 92, 0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(0, 0, 42, 0, Math.PI * 2);
-          ctx.fill();
-
-          const body = ctx.createLinearGradient(0, -14, 0, 14);
-          body.addColorStop(0, '#FFF5D6');
-          body.addColorStop(0.6, '#E6B966');
-          body.addColorStop(1, '#B87E2E');
-          ctx.fillStyle = body;
-          ctx.beginPath();
-          ctx.moveTo(-10, -12);
-          ctx.quadraticCurveTo(0, -16, 10, -12);
-          ctx.lineTo(8, 12);
-          ctx.quadraticCurveTo(0, 14, -8, 12);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
+          ctx.globalAlpha = 1;
         }
 
         rafId = window.requestAnimationFrame(tick);
@@ -847,7 +908,7 @@ export const CelestialCanvas = forwardRef<CelestialCanvasHandle, Props>(
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-0 ${
+        className={`pointer-events-none fixed inset-0 will-change-transform ${
           actMode === 'editorial' ? 'z-30' : 'z-[2]'
         }`}
       />

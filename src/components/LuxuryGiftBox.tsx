@@ -72,9 +72,9 @@ export function LuxuryGiftBox({ onOpenGift }: LuxuryGiftBoxProps) {
             }`}
           />
 
-          {/* Carte chaleureuse qui s'élève au-dessus du coffret ouvert */}
+          {/* Carte chaleureuse dorée qui s'élève au-dessus du coffret ouvert */}
           <div
-            className={`relative z-30 w-full max-w-[460px] px-7 sm:px-10 py-8 sm:py-9 rounded-[4px] bg-[#FBF9F5] text-[#1C1917] border border-[#C9A45C]/70 shadow-[0_28px_72px_rgba(0,0,0,0.62)] transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`parchment-sheet relative z-30 w-full max-w-[460px] px-7 sm:px-10 py-8 sm:py-9 rounded-[4px] text-[#221206] border border-[#8E6533]/65 shadow-[0_28px_72px_rgba(0,0,0,0.68)] overflow-hidden transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               opened
                 ? 'opacity-100 translate-y-0 scale-100 mb-10 sm:mb-12'
                 : 'opacity-0 translate-y-24 scale-75 pointer-events-none absolute bottom-28'
@@ -82,28 +82,32 @@ export function LuxuryGiftBox({ onOpenGift }: LuxuryGiftBoxProps) {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-2.5 border border-[#C9A45C]/35 rounded-[2px]"
+              className="parchment-grain pointer-events-none absolute inset-0"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-2.5 border border-[#6E4412]/38 rounded-[2px]"
             />
             <div className="relative z-10">
-              <div className="mx-auto mb-3.5 w-12 h-12 rounded-full bg-[#FAF1DE] border border-[#C9A45C]/55 flex items-center justify-center text-[#B5893C] shadow-xs">
-                <Smile className="w-6 h-6" strokeWidth={1.6} />
+              <div className="mx-auto mb-3.5 w-12 h-12 rounded-full bg-[#FFF3CC]/75 border border-[#6E4412]/45 flex items-center justify-center text-[#5C1A26] shadow-xs">
+                <Smile className="w-6 h-6" strokeWidth={1.8} />
               </div>
-              <h3 className="font-display text-3xl sm:text-[38px] font-semibold text-[#1C1917] leading-tight">
+              <h3 className="font-display text-3xl sm:text-[38px] font-semibold text-[#221206] leading-tight">
                 Joyeuse année 2027
               </h3>
-              <div className="mx-auto my-3.5 w-16 h-px bg-[#C9A45C]/65" />
-              <p className="font-serif text-[15.5px] sm:text-[17px] leading-[1.8] text-[#3F3630]">
+              <div className="mx-auto my-3.5 w-16 h-px bg-[#6E4412]/50" />
+              <p className="font-hand font-bold text-[19px] sm:text-[21px] leading-[1.78] text-[#221206] [text-shadow:0_1px_0_rgba(255,246,214,0.45)]">
                 Que cette nouvelle année t’enveloppe de paix, de douceur et de sourires vrais. Je te
                 souhaite tout le bonheur que ton grand cœur mérite, des journées légères et des
                 rêves qui s’accomplissent en beauté.
               </p>
-              <p className="mt-4 font-display text-2xl sm:text-[26px] italic text-[#7F2D3A]">
+              <p className="mt-4 font-script text-3xl sm:text-[36px] text-[#4E1520] leading-snug">
                 Prends vraiment soin de toi, {RECIPIENT.firstName}.
               </p>
               <button
                 type="button"
                 onClick={() => setOpened(false)}
-                className="mt-5 inline-flex items-center gap-2 font-sans text-[11px] tracking-[0.14em] uppercase text-[#6E5C4A] hover:text-[#1C1917] transition-colors cursor-pointer"
+                className="mt-5 inline-flex items-center gap-2 font-sans text-[11px] font-semibold tracking-[0.14em] uppercase text-[#4A2712] hover:text-[#221206] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Refermer le cadeau
@@ -195,19 +199,19 @@ export function LuxuryGiftBox({ onOpenGift }: LuxuryGiftBoxProps) {
               </div>
             )}
 
-            {/* Ombre portée et léger reflet doré au sol */}
+            {/* Ombre portée et léger reflet doré au sol (dégradés sans filtre blur coûteux) */}
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 rounded-full bg-black/80 blur-2xl transition-all duration-700 ${
-                opened ? 'w-[300px] h-12 opacity-80' : 'w-[270px] h-12 opacity-95'
+              className={`pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.78)_0%,rgba(0,0,0,0.32)_52%,transparent_78%)] transition-all duration-700 ${
+                opened ? 'w-[320px] h-14 opacity-85' : 'w-[290px] h-14 opacity-95'
               }`}
             />
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 rounded-full blur-xl transition-all duration-1000 ${
+              className={`pointer-events-none absolute -bottom-6 left-1/2 -translate-x-1/2 rounded-full transition-all duration-1000 ${
                 opened
-                  ? 'w-[220px] h-8 bg-[#E4C47C]/22 opacity-100'
-                  : 'w-[180px] h-6 bg-[#C9A45C]/12 opacity-70'
+                  ? 'w-[240px] h-10 bg-[radial-gradient(ellipse_at_center,rgba(228,196,124,0.28)_0%,transparent_74%)] opacity-100'
+                  : 'w-[200px] h-8 bg-[radial-gradient(ellipse_at_center,rgba(201,164,92,0.16)_0%,transparent_72%)] opacity-75'
               }`}
             />
 

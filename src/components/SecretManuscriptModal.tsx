@@ -43,7 +43,7 @@ export function SecretManuscriptModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8 bg-[#05070D]/80 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8 bg-[#05070D]/88"
     >
       <article className="parchment-sheet relative w-full max-w-[740px] max-h-[90vh] rounded-[4px] border border-[#8E6533]/55 overflow-hidden fade-up-enter">
         <div
@@ -70,25 +70,25 @@ export function SecretManuscriptModal({
         </button>
 
         <div className="editorial-scroll relative z-10 max-h-[90vh] overflow-y-auto px-8 sm:px-14 py-12 sm:py-16">
-          <div className="space-y-6 font-hand text-[20px] sm:text-[22px] leading-[1.82] text-[#3F2916] pt-2">
+          <div className="space-y-6 font-hand font-bold text-[21px] sm:text-[24px] leading-[1.82] tracking-[0.01em] text-[#221206] [text-shadow:0_1px_0_rgba(255,246,214,0.55)] pt-2">
             {SECRET_MANUSCRIPT.paragraphs.map((para, idx) => (
               <p key={idx} className="text-pretty">
                 {para}
               </p>
             ))}
 
-            <div className="pt-5 pb-3 border-t border-b border-[#7A5529]/28 text-center">
-              <p className="font-hand text-[20px] sm:text-[22px] italic leading-[1.78] text-[#5B252E]">
+            <div className="pt-6 pb-4 border-t border-b border-[#6E4412]/40 text-center">
+              <p className="font-hand font-bold text-[21px] sm:text-[24px] leading-[1.78] text-[#4E1520] [text-shadow:0_1px_0_rgba(255,244,206,0.5)]">
                 {SECRET_MANUSCRIPT.refrain}
               </p>
             </div>
           </div>
 
           <footer className="mt-10 text-right pr-2">
-            <p className="font-hand text-[19px] sm:text-[20px] text-[#5A3D22]">
+            <p className="font-hand font-bold text-[20px] sm:text-[22px] text-[#351D0A] [text-shadow:0_1px_0_rgba(255,246,214,0.5)]">
               {SECRET_MANUSCRIPT.closing}
             </p>
-            <p className="mt-2 font-script text-[40px] sm:text-[46px] text-[#4A2F19] leading-none">
+            <p className="mt-2 font-script text-[42px] sm:text-[50px] text-[#221105] [text-shadow:0_1px_0_rgba(255,246,214,0.55)] leading-none">
               {SECRET_MANUSCRIPT.signature}
             </p>
           </footer>

@@ -50,7 +50,7 @@ export function EditorialSections({
   return (
     <div className="relative z-20 min-h-screen w-full bg-[#070A12] text-[#FBF9F5]">
       {/* Barre de navigation fluide sans aucun mot de marque à gauche */}
-      <header className="sticky top-0 z-40 bg-[#070A12]/88 backdrop-blur-md border-b border-[#C9A45C]/18">
+      <header className="sticky top-0 z-40 bg-[#070A12]/96 border-b border-[#C9A45C]/18">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
           {/* Espace volontairement vide à gauche (aucun logo ni mot de marque) */}
           <div className="hidden md:block w-16 shrink-0" aria-hidden="true" />
@@ -173,12 +173,16 @@ export function EditorialSections({
         </div>
       </section>
 
-      {/* Lettre sur papier archival chaud #FBF9F5 (commence directement sans titre) */}
+      {/* Lettre sur fond doré avec écriture manuscrite bien lisible (commence directement sans titre) */}
       <section
         id="la-lettre"
-        className="bg-[#FBF9F5] text-[#1C1917] py-24 sm:py-32 px-6 border-t border-[#D6CEBE]/70"
+        className="parchment-sheet relative overflow-hidden text-[#221206] py-24 sm:py-32 px-6 border-t border-[#8E6533]/45"
       >
-        <div className="max-w-[1060px] mx-auto">
+        <div
+          aria-hidden="true"
+          className="parchment-grain pointer-events-none absolute inset-0"
+        />
+        <div className="relative z-10 max-w-[1060px] mx-auto">
           <div className="space-y-12 sm:space-y-14">
             {GRAND_LETTER.sections.map((sec, idx) => (
               <div
@@ -187,7 +191,7 @@ export function EditorialSections({
               >
                 <div className="lg:col-span-8">
                   <p
-                    className={`font-serif text-[17px] sm:text-[19px] leading-[1.88] text-[#1C1917]/92 max-w-[66ch] ${
+                    className={`font-hand font-bold text-[21px] sm:text-[24px] leading-[1.82] tracking-[0.01em] text-[#221206] [text-shadow:0_1px_0_rgba(255,246,214,0.5)] max-w-[62ch] ${
                       idx === 0 ? 'editorial-drop-cap' : ''
                     }`}
                   >
@@ -195,11 +199,11 @@ export function EditorialSections({
                   </p>
                 </div>
 
-                <aside className="lg:col-span-4 lg:pt-1.5 lg:border-t lg:border-[#C9A45C]/40">
-                  <p className="font-sans text-[11px] tracking-[0.18em] uppercase text-[#7F2D3A]">
+                <aside className="lg:col-span-4 lg:pt-2 lg:border-t lg:border-[#6E4412]/40">
+                  <p className="font-sans text-[11px] font-semibold tracking-[0.18em] uppercase text-[#5C1A26]">
                     Note {sec.note.marker} · {sec.note.caption}
                   </p>
-                  <p className="mt-2 font-serif text-[14px] italic leading-[1.7] text-[#574E47]">
+                  <p className="mt-2 font-hand font-bold text-[17px] leading-[1.7] text-[#3B210C] [text-shadow:0_1px_0_rgba(255,246,214,0.45)]">
                     {sec.note.text}
                   </p>
                 </aside>
@@ -207,8 +211,8 @@ export function EditorialSections({
             ))}
           </div>
 
-          <div className="mt-16 pt-10 border-t border-[#1C1917]/12 max-w-[66ch]">
-            <p className="font-display text-2xl sm:text-3xl italic text-[#7F2D3A] leading-snug">
+          <div className="mt-16 pt-10 border-t border-[#6E4412]/35 max-w-[66ch]">
+            <p className="font-script text-[36px] sm:text-[46px] text-[#4E1520] [text-shadow:0_1px_0_rgba(255,246,214,0.5)] leading-snug">
               {GRAND_LETTER.closing}
             </p>
           </div>
@@ -270,20 +274,24 @@ export function EditorialSections({
         </div>
       </section>
 
-      {/* 12 MOIS DE PROMESSES (Saisons authentiques du Sénégal) */}
+      {/* 12 MOIS DE PROMESSES (Saisons authentiques du Sénégal sur fond doré) */}
       <section
         id="douze-mois"
-        className="bg-[#FBF9F5] text-[#1C1917] py-24 sm:py-32 px-6 border-t border-[#D6CEBE]/70"
+        className="parchment-sheet relative overflow-hidden text-[#221206] py-24 sm:py-32 px-6 border-t border-[#8E6533]/45"
       >
-        <div className="max-w-[1160px] mx-auto">
+        <div
+          aria-hidden="true"
+          className="parchment-grain pointer-events-none absolute inset-0"
+        />
+        <div className="relative z-10 max-w-[1160px] mx-auto">
           <header className="max-w-2xl mb-14">
-            <p className="font-sans text-xs tracking-[0.24em] uppercase text-[#7F2D3A] mb-3">
+            <p className="font-sans text-xs font-semibold tracking-[0.24em] uppercase text-[#5C1A26] mb-3">
               Calendrier sénégalais · 2027
             </p>
-            <h2 className="font-display text-4xl sm:text-5xl font-medium text-[#1C1917] [text-wrap:balance]">
+            <h2 className="font-display text-4xl sm:text-5xl font-semibold text-[#221206] [text-wrap:balance]">
               12 Mois de promesses
             </h2>
-            <p className="mt-4 font-serif text-base sm:text-[17px] leading-relaxed text-[#574E47]">
+            <p className="mt-4 font-hand font-bold text-[19px] sm:text-[21px] leading-relaxed text-[#3B210C]">
               Au rythme de nos vraies saisons au Sénégal : la douceur des alizés de la saison sèche,
               le parfum des mangues de mai et la bénédiction des pluies d’hivernage.
             </p>
@@ -299,23 +307,23 @@ export function EditorialSections({
                   key={month.name}
                   type="button"
                   onClick={() => handleMonthClick(month.index)}
-                  className={`group text-left p-6 rounded-[3px] transition-all duration-200 cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7F2D3A] ${
+                  className={`group text-left p-6 rounded-[3px] transition-all duration-200 cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C1A26] ${
                     isSelected
-                      ? 'bg-[#F3EEE4] border-[#1C1917]/35'
-                      : 'bg-[#FBF9F5] border-[#1C1917]/12 hover:border-[#C9A45C]/70 hover:bg-[#F7F3EA]'
+                      ? 'bg-[#FFF1C4]/75 border-[#5C3A16]/60 shadow-sm'
+                      : 'bg-[#FBE6A6]/38 border-[#6E4412]/28 hover:border-[#5C3A16]/55 hover:bg-[#FFF0BD]/62'
                   }`}
                 >
-                  <span className="font-sans text-[11px] tracking-[0.16em] uppercase text-[#6E6359]">
+                  <span className="font-sans text-[11px] font-semibold tracking-[0.16em] uppercase text-[#5C3A16]">
                     {month.season}
                   </span>
 
-                  <h3 className="mt-2 font-display text-3xl font-medium text-[#1C1917]">
+                  <h3 className="mt-2 font-display text-3xl font-semibold text-[#221206]">
                     {month.name}
                   </h3>
-                  <p className="mt-1 font-serif text-sm italic text-[#6E4E2D]">
+                  <p className="mt-1 font-hand font-bold text-[17px] text-[#5C1A26]">
                     {month.theme}
                   </p>
-                  <p className="mt-3 font-serif text-[14px] leading-[1.7] text-[#3F3832]">
+                  <p className="mt-2.5 font-hand font-bold text-[17px] leading-[1.66] text-[#2A1708]">
                     {month.promise}
                   </p>
                 </button>
@@ -324,12 +332,12 @@ export function EditorialSections({
           </div>
 
           {/* Panneau actif */}
-          <div className="mt-12 pt-10 border-t border-[#C9A45C]/40">
+          <div className="mt-12 pt-10 border-t border-[#6E4412]/38">
             <div className="max-w-2xl">
-              <p className="font-sans text-xs tracking-[0.2em] uppercase text-[#7F2D3A]">
+              <p className="font-sans text-xs font-semibold tracking-[0.2em] uppercase text-[#5C1A26]">
                 {activeMonth.name} · {activeMonth.season}
               </p>
-              <p className="mt-2 font-display text-2xl sm:text-3xl italic text-[#1C1917]">
+              <p className="mt-2 font-hand font-bold text-2xl sm:text-[26px] leading-relaxed text-[#221206]">
                 {activeMonth.promise}
               </p>
             </div>

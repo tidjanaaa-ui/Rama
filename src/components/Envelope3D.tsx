@@ -12,7 +12,7 @@ export function Envelope3D({ isOpening, onOpen }: Envelope3DProps) {
         {/* Ombre douce portée sous l'enveloppe */}
         <div
           aria-hidden="true"
-          className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[82%] h-10 rounded-full bg-black/55 blur-2xl"
+          className="absolute -bottom-7 left-1/2 -translate-x-1/2 w-[92%] h-12 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.58)_0%,rgba(0,0,0,0.22)_48%,transparent_76%)]"
         />
 
         {/* Corps principal papier coton ivoire */}
@@ -23,17 +23,17 @@ export function Envelope3D({ isOpening, onOpen }: Envelope3DProps) {
             className="pointer-events-none absolute inset-[10px] rounded-[3px] border border-[#C9A45C]/30"
           />
 
-          {/* Lettre glissée qui remonte lors de l'ouverture */}
+          {/* Lettre glissée dorée qui remonte lors de l'ouverture */}
           <div
             aria-hidden="true"
-            className={`envelope-letter-rise absolute left-[6%] right-[6%] top-[10%] bottom-[12%] rounded-[3px] bg-[#FBF9F5] border border-[#C9A45C]/35 flex flex-col items-center justify-center px-6 text-center shadow-lg ${
+            className={`envelope-letter-rise parchment-sheet absolute left-[6%] right-[6%] top-[10%] bottom-[12%] rounded-[3px] border border-[#8E6533]/55 flex flex-col items-center justify-center px-6 text-center shadow-lg ${
               isOpening ? 'envelope-letter-risen' : 'opacity-0'
             }`}
           >
-            <span className="font-script text-3xl sm:text-4xl text-[#7F2D3A]">
+            <span className="font-script text-4xl sm:text-[44px] text-[#221105] leading-none">
               Ramatoulaye
             </span>
-            <span className="mt-2 font-serif text-xs sm:text-sm text-[#574E47] tracking-wide">
+            <span className="mt-2 font-hand font-bold text-sm sm:text-base text-[#4A2712] tracking-wide">
               Pour l’année 2027
             </span>
           </div>
