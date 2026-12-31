@@ -63,15 +63,17 @@ export default function App() {
     };
   }, [clearTimers]);
 
-  // Débloque et lance le piano nocturne dès le tout premier geste utilisateur
+  // Débloque et lance « Vive le vent » au piano dès le tout premier geste utilisateur
   useEffect(() => {
     const unlock = () => {
       audioEngine.unlockFromGesture();
     };
     window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('touchstart', unlock, { passive: true });
     window.addEventListener('keydown', unlock, { passive: true });
     return () => {
       window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('touchstart', unlock);
       window.removeEventListener('keydown', unlock);
     };
   }, []);
